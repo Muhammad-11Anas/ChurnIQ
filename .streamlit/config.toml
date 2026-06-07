@@ -1,0 +1,12 @@
+# ChurnIQ Streamlit configuration
+# NOTE: we intentionally do NOT hardcode [theme] colors here.
+# The in-app Settings toggle (light/dark) drives all theming via injected CSS
+# in assets/styles.py. Hardcoding a base theme here causes native widgets
+# (text inputs, number inputs) to keep light-mode internals in dark mode.
+
+[server]
+headless             = false
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats     = false

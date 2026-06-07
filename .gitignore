@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Generated artefacts
+models/*.pkl
+models/*.joblib
+reports/*.pdf
+reports/*.csv
+!models/.gitkeep
+!reports/.gitkeep
+
+# Notebooks
+.ipynb_checkpoints/
