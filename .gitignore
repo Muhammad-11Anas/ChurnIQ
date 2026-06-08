@@ -19,12 +19,10 @@ ENV/
 *.swp
 
 # Generated artefacts
-models/*.pkl
-models/*.joblib
-reports/*.pdf
-reports/*.csv
-!models/.gitkeep
-!reports/.gitkeep
+# models/*.pkl
+# models/*.joblib
+# reports/*.pdf
+# reports/*.csv
 
 # Notebooks
 .ipynb_checkpoints/
