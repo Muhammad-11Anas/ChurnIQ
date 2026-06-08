@@ -70,6 +70,11 @@ def render() -> None:
 
     st.markdown("")
 
+    # ── Results / achievements (only once a model has run) ───────────────
+    if has_models() and st.session_state.predictions_df is not None:
+        _render_results_strip(df, binary, churn_rate, n_customers)
+        st.markdown("")
+
     # ── Industry benchmark ───────────────────────────────────────────────
     _render_industry_benchmark(churn_rate)
 
@@ -143,25 +148,28 @@ def render() -> None:
 def _render_welcome() -> None:
     t = get_theme()
 
+    # ── Hero: the problem, stated plainly ────────────────────────────────
     st.markdown(
         f"""
-        <div class="card welcome-hero" style="padding:1.8rem 2rem; text-align:center;
+        <div class="card welcome-hero" style="padding:2rem 2.2rem; text-align:center;
              background: linear-gradient(135deg, {t['brand']}10 0%, {t['accent']}10 100%);
              border:1px solid {t['border']};">
             <div class="welcome-eyebrow">AI Customer Retention Platform</div>
-            <h2 style="margin:0.4rem 0 0.3rem 0">Welcome to {APP_NAME}</h2>
-            <p class="card-sub" style="max-width:540px; margin:0.4rem auto 0;">
-              {APP_TAGLINE} Upload your customer data to begin instant churn
-              analysis. No coding or machine-learning knowledge required.
+            <h2 style="margin:0.5rem 0 0.6rem 0">Stop losing customers you could have saved</h2>
+            <p class="card-sub" style="max-width:620px; margin:0 auto; font-size:0.98rem; line-height:1.6">
+              Every month, customers quietly leave — and most businesses only
+              find out after the money is gone. ChurnIQ reads your customer data,
+              learns who is about to leave and why, and tells your team exactly
+              who to save first. No code, no data scientist, no guesswork.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Primary CTAs right under the hero so a first-time user has a clear path
+    # ── Primary CTAs, centered ───────────────────────────────────────────
     st.markdown("")
-    cta1, cta2, _ = st.columns([1.2, 1.2, 2])
+    _lpad, cta1, cta2, _rpad = st.columns([1, 1.4, 1.4, 1])
     with cta1:
         if st.button("Try the sample dataset", type="primary", width="stretch"):
             _load_sample_and_go()
@@ -169,18 +177,30 @@ def _render_welcome() -> None:
         if st.button("Upload my own data", width="stretch"):
             st.session_state.active_page = "upload"
             st.rerun()
+    _l, mid, _r = st.columns([1, 2.8, 1])
+    with mid:
+        st.caption(
+            "New here? Click \"Try the sample dataset\" — you'll go from raw "
+            "data to a ranked list of at-risk customers in under two minutes."
+        )
 
     st.markdown("")
-    st.markdown("#### What ChurnIQ does for you")
+
+    # ── What you walk away with (outcome-focused, not feature list) ──────
+    st.markdown("#### What you'll have after a few clicks")
     items = [
-        ("Predicts who is leaving",
-         "Identifies customers most likely to churn next."),
-        ("Forecasts customer lifetime",
-         "Estimates how long each customer will stay active."),
-        ("Explains the why",
-         "Plain-language reasons behind every prediction."),
-        ("Recommends actions",
-         "Concrete retention plays tailored to each customer."),
+        ("A ranked list of who's leaving",
+         "Every customer scored Low / Medium / High risk, sorted so your "
+         "team knows exactly who to call first."),
+        ("The reason behind each one",
+         "Plain-English explanations — \"on a month-to-month contract, high "
+         "bill, low tenure\" — not a black box."),
+        ("How long you have to act",
+         "A forecast of how many months each customer is likely to stay, so "
+         "you intervene before it's too late."),
+        ("A plan to keep them",
+         "Concrete retention plays tailored to what's actually driving each "
+         "customer's risk."),
     ]
     cols = st.columns(4)
     for col, (title, body) in zip(cols, items):
@@ -194,15 +214,32 @@ def _render_welcome() -> None:
             unsafe_allow_html=True,
         )
 
-    divider()
-    st.markdown("#### Get started")
-    st.markdown(
-        "Head over to the **Upload Data** page to upload your customer "
-        "CSV or Excel file, or try the bundled Telco sample dataset."
-    )
-    if st.button("Go to Upload Data", width="content"):
-        st.session_state.active_page = "upload"
-        st.rerun()
+    st.markdown("")
+
+    # ── How it works, in three honest steps ──────────────────────────────
+    st.markdown("#### How it works")
+    s1, s2, s3 = st.columns(3)
+    steps = [
+        ("1 · Upload",
+         "Drop in a CSV or Excel export from your CRM or billing system. "
+         "ChurnIQ cleans and checks it automatically."),
+        ("2 · Train",
+         "One click compares three machine-learning models and keeps the most "
+         "accurate one — you never touch a setting."),
+        ("3 · Act",
+         "See who's at risk, why, and what to do — then export a list or a "
+         "one-page brief your team can act on today."),
+    ]
+    for col, (title, body) in zip([s1, s2, s3], steps):
+        col.markdown(
+            f"""
+            <div class="card card-tight" style="height:100%">
+                <div class="card-title" style="color:{t['brand']}">{title}</div>
+                <p class="card-sub">{body}</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 # ────────────────────────────────────────────────────────────────────────────
@@ -223,6 +260,53 @@ def _next_steps_for_state() -> list[tuple[str, str]]:
         items.append(("Download a report",
                       "PDF and CSV exports ready for your team."))
     return items
+
+
+# ────────────────────────────────────────────────────────────────────────────
+# RESULTS / ACHIEVEMENTS STRIP
+# ────────────────────────────────────────────────────────────────────────────
+def _render_results_strip(df, binary, churn_rate: float, n_customers: int) -> None:
+    """Show what ChurnIQ actually accomplished — outcomes, not raw stats."""
+    t = get_theme()
+    arts = st.session_state.artifacts
+    preds = st.session_state.predictions_df
+    model_name = st.session_state.active_model_name or "the model"
+
+    metrics = arts.metrics.get(model_name, {})
+    recall = metrics.get("recall", 0.0)          # share of churners caught
+    auc = metrics.get("auc", 0.0)
+
+    counts = preds["risk_band"].value_counts().to_dict()
+    high = counts.get("High Risk", 0)
+    # how many actual churners the model would have caught in advance
+    caught = int(round(recall * (binary == 1).sum()))
+
+    st.markdown("#### What ChurnIQ achieved on your data")
+    st.markdown(
+        f"In plain terms: ChurnIQ studied your <strong>{n_customers:,}</strong> "
+        f"customers, learned the patterns behind who leaves, and can now flag "
+        f"at-risk customers <em>before</em> they go. Here is what that means in "
+        f"numbers.",
+        unsafe_allow_html=True,
+    )
+
+    a, b, c, d = st.columns(4)
+    a.metric("Churners it can catch", f"{int(recall*100)}%",
+             help="Of customers who genuinely go on to leave, the share the "
+                  "model successfully flags in advance.")
+    b.metric("Customers caught early", f"~{caught:,}",
+             help="Applying that catch-rate to the churners in your data.")
+    c.metric("High-risk to act on now", f"{high:,}",
+             help="Customers currently predicted at high risk of leaving.")
+    d.metric("Model confidence score", f"{int(auc*100)}/100",
+             help="How well the model separates leavers from stayers. "
+                  "Above 70 is solid; above 80 is strong.")
+
+    insight(
+        f"If your team had reached the <strong>{high:,}</strong> high-risk "
+        f"customers last quarter, ChurnIQ estimates you could have caught about "
+        f"<strong>{int(recall*100)}%</strong> of the churn before it happened."
+    )
 
 
 # ────────────────────────────────────────────────────────────────────────────

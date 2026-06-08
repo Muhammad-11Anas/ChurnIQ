@@ -52,12 +52,19 @@ def render() -> None:
         f"This report contains the data and explanations you need to act."
     )
 
+    st.caption(
+        "How downloads work: click a button below to prepare the file, then "
+        "your browser will save it to your usual Downloads folder. Nothing "
+        "downloads automatically — you are always in control."
+    )
+
     divider()
 
-    # ── Download buttons ─────────────────────────────────────────────────
+    # ── Downloads ────────────────────────────────────────────────────────
     st.markdown("#### Choose a download")
-
     today = datetime.now().strftime("%Y-%m-%d")
+    high_risk_df = preds[preds["risk_band"] == "High Risk"]\
+                      .sort_values("churn_probability", ascending=False)
 
     col1, col2, col3 = st.columns(3)
 
@@ -76,11 +83,10 @@ def render() -> None:
             file_name=f"churniq_predictions_{today}.csv",
             mime="text/csv",
             width="stretch",
+            key="dl_full_csv",
         )
 
     # CSV: high-risk only
-    high_risk_df = preds[preds["risk_band"] == "High Risk"]\
-                      .sort_values("churn_probability", ascending=False)
     with col2:
         st.markdown(
             "<div class='card card-tight'>"
@@ -96,11 +102,12 @@ def render() -> None:
                 file_name=f"churniq_high_risk_{today}.csv",
                 mime="text/csv",
                 width="stretch",
+                key="dl_high_csv",
             )
         else:
             st.info("No high-risk customers found.")
 
-    # PDF report
+    # PDF report — TWO-STEP so it never auto-generates or re-pops on rerun.
     with col3:
         st.markdown(
             "<div class='card card-tight'>"
@@ -109,17 +116,26 @@ def render() -> None:
             "drivers, and a high-risk customer list.</p></div>",
             unsafe_allow_html=True,
         )
-        try:
-            pdf_bytes = _build_pdf(preds, arts, model_name)
+        if not st.session_state.get("pdf_ready"):
+            if st.button("Prepare PDF report", width="stretch",
+                          key="prep_pdf"):
+                try:
+                    st.session_state.pdf_bytes = _build_pdf(preds, arts, model_name)
+                    st.session_state.pdf_ready = True
+                    st.rerun()
+                except Exception as e:
+                    st.warning(f"PDF could not be generated ({e}). "
+                               f"Use the CSV download instead.")
+        else:
             st.download_button(
                 "Download PDF",
-                data=pdf_bytes,
+                data=st.session_state.pdf_bytes,
                 file_name=f"churniq_report_{today}.pdf",
                 mime="application/pdf",
                 width="stretch",
+                key="dl_pdf",
             )
-        except Exception as e:
-            st.warning(f"PDF could not be generated ({e}). Use the CSV download instead.")
+            st.caption("Saved to your Downloads folder when you click.")
 
     divider()
 

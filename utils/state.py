@@ -43,6 +43,10 @@ DEFAULTS = {
     # Customer action tracking (customer_id -> status)
     "action_status": {},
 
+    # Prepared PDF report (two-step download flow)
+    "pdf_ready": False,
+    "pdf_bytes": None,
+
     # Industry benchmark choice
     "benchmark_industry": "Telecom & ISP",
 }

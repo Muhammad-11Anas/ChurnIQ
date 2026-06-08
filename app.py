@@ -56,6 +56,17 @@ PAGES = {
 # Replaces the old sidebar entirely. A single horizontal nav avoids the
 # collapse/re-open problem and reads like a modern SaaS top bar.
 # ────────────────────────────────────────────────────────────────────────────
+def _on_nav_change() -> None:
+    """Callback fired the instant the nav radio changes — translate the chosen
+    label into the active page key. Using a callback (not post-hoc comparison)
+    is what prevents the click from being reverted on the same rerun."""
+    chosen_label = st.session_state.get("topnav_radio")
+    for label, key in NAV_ITEMS:
+        if label == chosen_label:
+            st.session_state.active_page = key
+            return
+
+
 def render_top_nav() -> None:
     t = get_theme()
     labels = [label for label, _key in NAV_ITEMS]
@@ -65,6 +76,7 @@ def render_top_nav() -> None:
         idx = keys.index(active)
     except ValueError:
         idx = 0
+    active_label = labels[idx]
 
     # ── Brand + status row ───────────────────────────────────────────────
     brand_col, status_col = st.columns([2, 3])
@@ -100,18 +112,22 @@ def render_top_nav() -> None:
         )
 
     # ── One-click page tabs (horizontal radio styled as a segmented nav) ──
-    chosen_label = st.radio(
+    # The widget's stored value is the single source of truth for the radio.
+    # We only seed it when it is missing or when another part of the app has
+    # navigated programmatically (active_page changed without the radio).
+    if ("topnav_radio" not in st.session_state
+            or st.session_state.get("_nav_synced_to") != active):
+        st.session_state["topnav_radio"] = active_label
+        st.session_state["_nav_synced_to"] = active
+
+    st.radio(
         "Navigation",
         options=labels,
-        index=idx,
         horizontal=True,
         label_visibility="collapsed",
         key="topnav_radio",
+        on_change=_on_nav_change,
     )
-    chosen_key = keys[labels.index(chosen_label)]
-    if chosen_key != active:
-        st.session_state.active_page = chosen_key
-        st.rerun()
 
     st.markdown("<div class='topbar-divider'></div>", unsafe_allow_html=True)
 

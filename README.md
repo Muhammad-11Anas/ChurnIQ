@@ -1,98 +1,64 @@
-# ChurnIQ
+# ChurnIQ — Predict. Understand. Retain.
 
-### Predict. Understand. Retain.
+> **Stop losing customers you could have saved.**
 
-ChurnIQ is a modern, business-friendly AI platform that transforms raw customer data into clear answers about **who is likely to leave, why, when, and what to do about it** — without requiring users to write a single line of code.
+Every month, customers quietly leave — and most businesses only find out after the revenue is gone. ChurnIQ reads your customer data, learns who is about to leave and why, and tells your team exactly who to save first. No code. No data scientist. No guesswork.
 
-Designed for business owners, marketing teams, customer-success managers, analysts, and decision-makers, ChurnIQ combines machine learning, explainable AI, customer analytics, and retention forecasting into a single intuitive experience.
-
----
-
-## Repository
-
-**GitHub Repository**
-
-https://github.com/Muhammad-11Anas/ChurnIQ
-
-Clone the project locally:
-
-```bash
-git clone https://github.com/Muhammad-11Anas/ChurnIQ.git
-cd ChurnIQ
-```
+Built for business owners, customer-success teams, marketing leads, and anyone who needs answers about churn without needing to understand machine learning.
 
 ---
 
-## Features
+## What problem does it solve?
 
-| Capability                        | What you get                                                                               |
-| --------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Drag-and-drop upload**          | Import CSV or Excel files with automatic column detection and target-variable suggestions. |
-| **Automatic data cleaning**       | Missing values, duplicates, encoding, and scaling handled automatically.                   |
-| **Customer analytics**            | Interactive dashboards with plain-English business insights.                               |
-| **Industry benchmark comparison** | Compare your churn rate against common industry benchmarks.                                |
-| **Automatic model selection**     | Logistic Regression, Random Forest, and XGBoost are evaluated automatically.               |
-| **Class imbalance handling**      | Uses SMOTE when available and intelligent class-weighting as a fallback.                   |
-| **Risk segmentation**             | Categorizes customers into Low, Medium, and High churn-risk groups.                        |
-| **Confidence scoring**            | Displays prediction confidence alongside churn probabilities.                              |
-| **Retention forecasting**         | Estimates how long customers are likely to remain active.                                  |
-| **Explainable AI (SHAP)**         | Understand exactly why a prediction was made.                                              |
-| **Personalized recommendations**  | Provides targeted retention strategies based on churn drivers.                             |
-| **Prediction tracking**           | Compare snapshots over time and identify customers moving into higher-risk segments.       |
-| **PDF customer briefs**           | Generate polished one-page reports for individual customers.                               |
-| **Executive reporting**           | Export CSV prediction lists and PDF summaries.                                             |
-| **Modern UI**                     | Clean interface with support for both light and dark themes.                               |
+Most churn tools tell you a percentage. ChurnIQ tells you **names**.
+
+Upload your customer export, click Train, and within minutes you get:
+
+- A ranked list of every customer by churn risk (Low / Medium / High)
+- The specific reasons driving each prediction, in plain English
+- How long each customer is estimated to stay before leaving
+- Concrete actions your team can take to retain them
+- A PDF or CSV you can forward to your team today
 
 ---
 
-## Project Structure
+## What you get
 
-```text
-ChurnIQ/
-├── app.py                  # Application entry point
-├── config.py               # Constants, risk bands, model registry
-├── requirements.txt
-├── README.md
-│
-├── assets/
-│   └── styles.py           # Theme system and UI styling
-│
-├── utils/
-│   ├── state.py            # Session-state management
-│   ├── data.py             # Loading, validation, preprocessing
-│   ├── models.py           # Training pipeline and retention model
-│   ├── viz.py              # Visualization helpers
-│   ├── recommendations.py  # Retention recommendations
-│   └── reports.py          # CSV and PDF generation
-│
-├── views/
-│   ├── dashboard.py
-│   ├── upload.py
-│   ├── analytics.py
-│   ├── predictions.py
-│   ├── retention.py
-│   ├── explain.py
-│   ├── reports.py
-│   └── settings.py
-│
-├── data/                   # Sample datasets
-├── models/                 # Stored model artifacts
-└── reports/                # Generated reports
-```
-
-> **Why `views/` instead of `pages/`?**
-> Streamlit automatically mounts a top-level `pages/` directory as a multi-page application. Using `views/` allows ChurnIQ to maintain complete control over navigation and routing.
+| What it does | What that means for you |
+|---|---|
+| **Risk scoring** | Every customer gets a Low / Medium / High risk label with a churn probability and a confidence indicator |
+| **Plain-English explanations** | "Month-to-month contract, high monthly bill, short tenure" — not a black box |
+| **Retention duration forecast** | Estimated months remaining per customer, with an 80% confidence range |
+| **Smart recommendations** | Specific retention plays based on each customer's actual risk drivers |
+| **What Changed tracking** | Save snapshots over time and see which customers moved into higher-risk bands |
+| **Customer analytics** | Interactive dashboards that answer "who churns most?" by segment, tenure, spend, and contract type |
+| **Industry benchmarks** | Compare your churn rate against 9 industry ranges |
+| **Executive reports** | One-click CSV and PDF exports for your team |
+| **Per-customer PDF brief** | A polished one-page brief for any individual customer — ready to forward to an account manager |
+| **Light and dark themes** | Fully styled in both — comfortable for long working sessions |
 
 ---
 
-## Getting Started
+## Live demo — from upload to answers in under 3 minutes
 
-### Prerequisites
+1. Launch ChurnIQ and open the **Dashboard**
+2. Click **"Try the sample dataset"** — loads the bundled Telco Customer Churn data
+3. Go to **Churn Predictions** and click **"Train models now"**
+4. Explore **Explainable AI** to see why specific customers are flagged
+5. Open **Reports** to download your predictions as CSV or PDF
 
-* Python 3.10 – 3.12
-* pip
+That's the full loop. Now do it with your own data.
 
-### Installation
+---
+
+## Getting started
+
+### Requirements
+
+- Python 3.10, 3.11, or 3.12
+- pip
+
+### Install
 
 ```bash
 git clone https://github.com/Muhammad-11Anas/ChurnIQ.git
@@ -100,170 +66,148 @@ cd ChurnIQ
 
 python -m venv .venv
 
-# Windows
-.venv\Scripts\activate
-
 # macOS / Linux
 source .venv/bin/activate
+
+# Windows
+.venv\Scripts\activate
 
 pip install -r requirements.txt
 ```
 
-### Run the Application
+### Run
 
 ```bash
 streamlit run app.py
 ```
 
-The application will launch locally at:
+Opens at **http://localhost:8501**
 
-```text
-http://localhost:8501
+---
+
+## Deploying to Streamlit Community Cloud
+
+1. Push the repo to GitHub (it's already there at the link above)
+2. Go to [streamlit.io/cloud](https://streamlit.io/cloud) → **New app**
+3. Point it at your repo, branch `main`, file `app.py`
+4. Streamlit Cloud installs `requirements.txt` automatically — no config needed
+
+> **Note:** If SHAP or XGBoost fail to build on the cloud runner, pin them one minor version older in `requirements.txt` (e.g. `shap>=0.43,<0.44`).
+
+---
+
+## Bringing your own data
+
+ChurnIQ works with any CSV or Excel file that has a column indicating whether a customer churned. Accepted values include `Yes/No`, `1/0`, `True/False`, or `Churned/Active`. The column is detected automatically — you can also pick it manually on the Upload page.
+
+**For the richest insights, include:**
+
+- Customer tenure or signup date
+- Monthly spend or charges
+- Contract or subscription type
+- Service usage flags
+- Any engagement metric you track
+
+The more context you give it, the more specific the explanations and recommendations become.
+
+---
+
+## How the retention forecast works
+
+ChurnIQ uses a lightweight **exponential survival model** layered on top of the churn predictions:
+
+1. A base hazard rate is derived from the average customer tenure in your data
+2. Each customer's hazard is scaled by their personal churn probability
+3. The expected remaining lifetime is calculated, along with an 80% confidence interval
+
+This gives a practical "how long will they stay?" estimate without requiring a full survival-analysis setup.
+
+---
+
+## Project structure
+
+```
+ChurnIQ/
+├── app.py                  # Entry point, top-nav bar, page router
+├── config.py               # App constants, risk bands, nav items, model registry
+├── requirements.txt
+├── README.md
+│
+├── assets/
+│   └── styles.py           # Theme system (light + dark), reusable UI components
+│
+├── utils/
+│   ├── state.py            # Session-state initialization and helpers
+│   ├── data.py             # File loading, validation, preprocessing
+│   ├── models.py           # Training pipeline, SHAP, retention model
+│   ├── viz.py              # Plotly chart builders
+│   ├── recommendations.py  # Plain-language driver explanations and actions
+│   ├── reports.py          # CSV and PDF export
+│   ├── snapshots.py        # Prediction snapshot save and diff logic
+│   ├── actions.py          # Per-customer follow-up status tracking
+│   └── benchmarks.py       # Industry benchmark data and comparison
+│
+├── views/                  # One module per page
+│   ├── dashboard.py        # Overview, KPIs, results strip, welcome screen
+│   ├── upload.py           # File upload and data validation
+│   ├── analytics.py        # Segment and feature analysis
+│   ├── predictions.py      # Model training, performance, customer risk list
+│   ├── retention.py        # Retention duration forecasts
+│   ├── explain.py          # SHAP global and per-customer explanations
+│   ├── whats_changed.py    # Snapshot comparison and movement tracking
+│   ├── reports.py          # CSV and PDF downloads
+│   └── settings.py         # Theme toggle, session reset
+│
+└── data/
+    └── WA_Fn-UseC_-Telco-Customer-Churn.csv   # Bundled sample dataset
 ```
 
----
-
-## Quick Start
-
-To explore the application immediately:
-
-1. Launch ChurnIQ.
-2. Open the **Upload Data** page.
-3. Click **Try a Sample Dataset**.
-4. Load the bundled Telco Customer Churn dataset.
-5. Train the prediction models.
-6. Explore analytics, explanations, retention forecasts, and recommendations.
+> **Why `views/` and not `pages/`?** Streamlit auto-mounts any top-level `pages/` directory as a multi-page app with its own URL routing. Using `views/` keeps full control of navigation inside the app — one URL, one clean top nav bar.
 
 ---
 
-## Bring Your Own Data
+## Technology
 
-ChurnIQ supports both CSV and Excel files.
-
-The dataset should contain a churn indicator column such as:
-
-* Yes / No
-* True / False
-* 1 / 0
-* Churned / Active
-
-The application attempts to detect the churn column automatically, although users can manually select it if necessary.
-
-### Recommended Columns
-
-For richer insights, include:
-
-* Customer tenure
-* Signup date
-* Monthly spend
-* Subscription type
-* Service usage metrics
-* Engagement indicators
-* Customer demographics (where appropriate)
-
----
-
-## How Retention Forecasting Works
-
-ChurnIQ uses a lightweight exponential survival-model approach layered on top of churn predictions.
-
-### Process
-
-1. Calculate a baseline hazard rate from customer tenure.
-2. Adjust hazard rates using predicted churn probabilities.
-3. Estimate expected remaining lifetime.
-4. Generate an 80% confidence interval.
-
-This provides a practical estimate of how long a customer is likely to remain active without requiring a full survival-analysis workflow.
-
----
-
-## Technology Stack
-
-### Core Framework
-
-* Python
-* Streamlit
-
-### Data Processing
-
-* Pandas
-* NumPy
-
-### Machine Learning
-
-* Scikit-learn
-* XGBoost
-* Imbalanced-learn (SMOTE)
-
-### Explainability
-
-* SHAP
-
-### Visualization
-
-* Plotly
-
-### Reporting
-
-* ReportLab
-* OpenPyXL
-
----
-
-## Use Cases
-
-ChurnIQ can be used by:
-
-* Subscription businesses
-* SaaS companies
-* Telecommunications providers
-* E-commerce platforms
-* Financial services organizations
-* Membership programs
-* Customer-success teams
-* Marketing and retention departments
+| Layer | Libraries |
+|---|---|
+| App framework | Streamlit |
+| Data | Pandas, NumPy, OpenPyXL |
+| Machine learning | scikit-learn, XGBoost, imbalanced-learn (SMOTE) |
+| Explainability | SHAP |
+| Visualisation | Plotly |
+| Reports | ReportLab |
 
 ---
 
 ## Roadmap
 
-Future enhancements may include:
-
-* User authentication
-* Team collaboration
-* AI-powered data assistant
-* Natural-language customer queries
-* Automated churn alerts
-* Multi-workspace support
-* Historical trend monitoring
-* CRM integrations
-* Scheduled reporting
+- [ ] Team authentication and user accounts
+- [ ] In-app AI assistant for natural-language data questions
+- [ ] Automated alerts when a high-risk segment crosses a threshold
+- [ ] Scheduled re-scoring and trend monitoring across uploads
+- [ ] CRM integrations (HubSpot, Salesforce)
+- [ ] Multi-workspace support
 
 ---
 
 ## Contributing
 
-Contributions, bug reports, feature requests, and improvements are welcome.
+Contributions, bug reports, and feature requests are welcome.
 
-To contribute:
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Commit your changes.
-4. Submit a pull request.
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-idea`
+3. Commit your changes
+4. Open a pull request
 
 ---
 
 ## License
 
-This project is provided for learning, experimentation, and business use.
-
-Users are welcome to clone, modify, and run the software for their own purposes. Attribution to the original project is appreciated.
+Released for educational and internal business use.  
+Commercial redistribution requires permission from the project author.
 
 ---
 
 <p align="center">
-  <strong>ChurnIQ</strong><br>
-  Predict. Understand. Retain.
+  <strong>ChurnIQ</strong> &nbsp;·&nbsp; Predict. Understand. Retain.
 </p>

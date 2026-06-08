@@ -58,8 +58,7 @@ def _build_model(name: str, class_weight=None):
     if name == "Logistic Regression":
         return LogisticRegression(
             max_iter=1000, random_state=RANDOM_SEED,
-            n_jobs=-1, solver="lbfgs",
-            class_weight=class_weight,
+            solver="lbfgs", class_weight=class_weight,
         )
     if name == "Random Forest":
         return RandomForestClassifier(

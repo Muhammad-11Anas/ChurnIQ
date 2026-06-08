@@ -131,6 +131,9 @@ def _run_training(selected: list[str], balance: bool) -> None:
     st.session_state.artifacts = artifacts
     st.session_state.active_model_name = artifacts.best_model_name
     st.session_state.predictions_df = pred_df
+    # Invalidate any previously-prepared PDF so it regenerates from fresh data
+    st.session_state.pdf_ready = False
+    st.session_state.pdf_bytes = None
 
     # Auto-save a snapshot so users build a comparison history without thinking
     # about it. The What Changed page picks these up automatically.

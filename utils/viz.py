@@ -176,42 +176,74 @@ def confusion_heatmap(cm: np.ndarray, model_name: str) -> go.Figure:
 # ────────────────────────────────────────────────────────────────────────────
 # SHAP-RELATED CHARTS (via plotly so they match the theme)
 # ────────────────────────────────────────────────────────────────────────────
+def _humanize(name: str) -> str:
+    """Turn a raw model feature name into something a business user reads."""
+    s = str(name)
+    # one-hot encoded columns look like "Contract_Month-to-month"
+    if "_" in s:
+        base, _, val = s.partition("_")
+        base = base.replace("_", " ").strip().title()
+        val = val.replace("_", " ").strip()
+        return f"{base}: {val}" if val else base
+    return s.replace("_", " ").strip().title()
+
+
 def feature_importance_bar(importance_df: pd.DataFrame) -> go.Figure:
-    """Horizontal bar of global feature importance."""
+    """Horizontal bar of global feature importance, business-friendly."""
     t = get_theme()
-    df = importance_df.sort_values("importance")
+    df = importance_df.sort_values("importance").copy()
+    df["label"] = df["feature"].map(_humanize)
+    # normalize to a 0-100 "relative influence" scale that reads more clearly
+    mx = df["importance"].max() or 1.0
+    df["influence"] = (df["importance"] / mx * 100).round(0)
     fig = px.bar(
-        df, x="importance", y="feature", orientation="h",
-        color_discrete_sequence=[t["brand"]],
+        df, x="influence", y="label", orientation="h",
+        color="influence",
+        color_continuous_scale=[[0, t["brand_alt"]], [1, t["brand"]]],
     )
     fig.update_traces(
-        hovertemplate="<b>%{y}</b><br>Average impact: %{x:.3f}<extra></extra>",
+        hovertemplate="<b>%{y}</b><br>Relative influence: %{x:.0f} / 100<extra></extra>",
         marker={"line": {"width": 0}},
+        text=df["influence"].map(lambda v: f"{v:.0f}"),
+        textposition="outside",
+        cliponaxis=False,
     )
-    fig.update_layout(xaxis_title="Average impact on churn",
-                      yaxis_title="")
+    fig.update_layout(
+        xaxis_title="Relative influence on churn (100 = strongest)",
+        yaxis_title="",
+        coloraxis_showscale=False,
+        margin={"r": 40},
+    )
     return _apply_theme(fig, title="What matters most when predicting churn",
-                        height=max(360, 22 * len(df)))
+                        height=max(360, 30 * len(df)))
 
 
 def waterfall_explain(row: pd.DataFrame) -> go.Figure:
-    """Per-customer waterfall: how each feature pushes probability."""
+    """Per-customer waterfall: how each factor pushes the prediction."""
     t = get_theme()
-    # row: columns feature, impact, direction
+    data = row.copy()
+    data["label"] = data["feature"].map(_humanize)
+    # order so the biggest pushes sit at the top
+    data = data.reindex(data["impact"].abs().sort_values().index)
     fig = go.Figure(go.Waterfall(
         orientation="h",
-        measure=["relative"] * len(row),
-        y=row["feature"].tolist(),
-        x=row["impact"].tolist(),
-        text=[f"{v:+.3f}" for v in row["impact"]],
+        measure=["relative"] * len(data),
+        y=data["label"].tolist(),
+        x=data["impact"].tolist(),
+        text=[("Raises risk " if v > 0 else "Lowers risk ") + f"{abs(v):.2f}"
+              for v in data["impact"]],
         textposition="outside",
         decreasing={"marker": {"color": t["success"]}},
         increasing={"marker": {"color": t["danger"]}},
-        connector={"line": {"color": t["border_strong"]}},
+        connector={"line": {"color": t["border_strong"], "width": 1}},
     ))
-    fig.update_layout(showlegend=False,
-                      xaxis_title="Push toward churn →")
-    return _apply_theme(fig, title="Top factors for this customer", height=380)
+    fig.update_layout(
+        showlegend=False,
+        xaxis_title="← Lowers churn risk        Raises churn risk →",
+        margin={"r": 60},
+    )
+    return _apply_theme(fig, title="Why this customer scored the way they did",
+                        height=400)
 
 
 # ────────────────────────────────────────────────────────────────────────────

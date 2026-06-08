@@ -68,10 +68,18 @@ def _render_global(arts, model_name: str) -> None:
     importance = global_feature_importance(sv, arts.feature_names, n=12)
 
     top_feature = importance.iloc[0]["feature"]
+    from utils.viz import _humanize
     insight(
         f"The single biggest driver of churn across your customer base is "
-        f"<strong>{top_feature}</strong>. Optimizing this attribute could "
-        f"have a significant retention impact."
+        f"<strong>{_humanize(top_feature)}</strong>. Optimizing this attribute "
+        f"could have a significant retention impact."
+    )
+
+    st.markdown(
+        "**What this chart shows in plain terms:** Each bar is a customer "
+        "attribute, and the longer the bar, the more that attribute pushes "
+        "ChurnIQ's churn predictions up or down across all your customers. "
+        "Focus your retention strategy on the factors at the top."
     )
 
     # FIX BUG-009: unique key for global feature importance chart
@@ -249,6 +257,11 @@ def _render_per_customer(arts, model_name: str) -> None:
 
     # ── Waterfall ────────────────────────────────────────────────────────
     st.markdown("#### Top factors for this customer")
+    st.markdown(
+        "**How to read this:** Red bars are pushing this customer *toward* "
+        "leaving; green bars are helping keep them. The bigger the bar, the "
+        "stronger that factor weighed on the prediction for this one customer."
+    )
     # FIX BUG-010: per-customer key avoids collision across customer switches
     st.plotly_chart(waterfall_explain(drivers),
                     width="stretch",
